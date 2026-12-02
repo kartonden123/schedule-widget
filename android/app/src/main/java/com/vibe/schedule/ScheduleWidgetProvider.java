@@ -1,5 +1,6 @@
 package com.vibe.schedule;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -16,14 +17,17 @@ import java.util.Calendar;
 
 public class ScheduleWidgetProvider extends AppWidgetProvider {
 
+    public static final String ACTION_AUTO_UPDATE = "com.vibe.schedule.AUTO_UPDATE";
+    private static final long UPDATE_INTERVAL_MS = 1000L;
+
     private static final int[][] TIMES = {
-            {13 * 60 + 5, 13 * 60 + 45},
-            {13 * 60 + 55, 14 * 60 + 35},
-            {14 * 60 + 45, 15 * 60 + 25},
-            {15 * 60 + 35, 16 * 60 + 15},
-            {16 * 60 + 25, 17 * 60 + 5},
-            {17 * 60 + 10, 17 * 60 + 50},
-            {17 * 60 + 55, 18 * 60 + 35},
+            {13 * 3600 + 5 * 60, 13 * 3600 + 45 * 60},
+            {13 * 3600 + 55 * 60, 14 * 3600 + 35 * 60},
+            {14 * 3600 + 45 * 60, 15 * 3600 + 25 * 60},
+            {15 * 3600 + 35 * 60, 16 * 3600 + 15 * 60},
+            {16 * 3600 + 25 * 60, 17 * 3600 + 5 * 60},
+            {17 * 3600 + 10 * 60, 17 * 3600 + 50 * 60},
+            {17 * 3600 + 55 * 60, 18 * 3600 + 35 * 60},
     };
 
     static void requestUpdate(Context context) {
@@ -33,15 +37,44 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
     }
 
     @Override
-    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
-        for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, buildViews(context));
+    public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (ACTION_AUTO_UPDATE.equals(intent.getAction())) {
+            requestUpdate(context);
+            scheduleNext(context);
         }
     }
 
     @Override
+    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        for (int id : appWidgetIds) {
+            manager.updateAppWidget(id, buildViews(context));
+        }
+        scheduleNext(context);
+    }
+
+    @Override
     public void onEnabled(Context context) {
-        requestUpdate(context);
+        scheduleNext(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(updatePendingIntent(context));
+    }
+
+    private static PendingIntent updatePendingIntent(Context context) {
+        Intent intent = new Intent(context, ScheduleWidgetProvider.class).setAction(ACTION_AUTO_UPDATE);
+        return PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static void scheduleNext(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        am.setExactAndAllowWhileIdle(AlarmManager.RTC,
+                System.currentTimeMillis() + UPDATE_INTERVAL_MS, updatePendingIntent(context));
     }
 
     private RemoteViews buildViews(Context context) {
@@ -49,12 +82,14 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
 
         String[] subjects = loadSubjects(context);
         Calendar cal = Calendar.getInstance();
-        int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+        int nowSec = cal.get(Calendar.HOUR_OF_DAY) * 3600
+                + cal.get(Calendar.MINUTE) * 60
+                + cal.get(Calendar.SECOND);
 
         int nowIdx = -1, nextIdx = -1;
         for (int i = 0; i < TIMES.length; i++) {
-            if (nowMin >= TIMES[i][0] && nowMin < TIMES[i][1]) nowIdx = i;
-            else if (nowMin < TIMES[i][0] && nextIdx == -1) nextIdx = i;
+            if (nowSec >= TIMES[i][0] && nowSec < TIMES[i][1]) nowIdx = i;
+            else if (nowSec < TIMES[i][0] && nextIdx == -1) nextIdx = i;
         }
 
         int[] rowIds = {R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5, R.id.row6, R.id.row7};
@@ -65,16 +100,16 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
         for (int i = 0; i < TIMES.length; i++) {
             views.setTextViewText(subjIds[i], subjects[i]);
             views.setTextColor(subjIds[i], Color.WHITE);
-            views.setTextColor(timeIds[i], 0xAAFFFFFF);
+            views.setTextColor(timeIds[i], 0x8CFFFFFF);
             views.setInt(rowIds[i], "setBackgroundResource", R.drawable.widget_row);
 
             if (i == nowIdx) {
                 views.setInt(rowIds[i], "setBackgroundResource", R.drawable.widget_row_now);
-                views.setTextViewText(badgeIds[i], Math.max(0, TIMES[i][1] - nowMin) + " мин");
+                views.setTextViewText(badgeIds[i], fmt(TIMES[i][1] - nowSec));
             } else if (i == nextIdx) {
                 views.setInt(rowIds[i], "setBackgroundResource", R.drawable.widget_row_next);
-                views.setTextViewText(badgeIds[i], "через " + (TIMES[i][0] - nowMin) + " мин");
-            } else if (nowMin >= TIMES[i][1]) {
+                views.setTextViewText(badgeIds[i], "через " + fmt(TIMES[i][0] - nowSec));
+            } else if (nowSec >= TIMES[i][1]) {
                 views.setTextViewText(badgeIds[i], "✓");
                 views.setTextColor(subjIds[i], 0x66FFFFFF);
                 views.setTextColor(timeIds[i], 0x44FFFFFF);
@@ -84,9 +119,9 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
         }
 
         if (nowIdx != -1) {
-            views.setTextViewText(R.id.status, "Сейчас: " + subjects[nowIdx]);
+            views.setTextViewText(R.id.status, "Сейчас: " + subjects[nowIdx] + " · " + fmt(TIMES[nowIdx][1] - nowSec));
         } else if (nextIdx != -1) {
-            views.setTextViewText(R.id.status, "Перерыв · далее в " + fmt(TIMES[nextIdx][0]));
+            views.setTextViewText(R.id.status, "Перерыв · далее в " + fmtClock(TIMES[nextIdx][0]));
         } else {
             views.setTextViewText(R.id.status, "Уроки закончились");
         }
@@ -113,7 +148,13 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static String fmt(int minutes) {
-        return String.format("%02d:%02d", minutes / 60, minutes % 60);
+    private static String fmt(int seconds) {
+        int m = seconds / 60;
+        int s = seconds % 60;
+        return m + ":" + String.format("%02d", s);
+    }
+
+    private static String fmtClock(int seconds) {
+        return String.format("%02d:%02d", seconds / 3600, (seconds % 3600) / 60);
     }
 }

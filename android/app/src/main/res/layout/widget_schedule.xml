@@ -5,14 +5,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="5dp">
 
         <TextView
             android:layout_width="0dp"
@@ -20,16 +20,16 @@
             android:layout_weight="1"
             android:text="Расписание"
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextClock
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
+            android:format12Hour="HH:mm:ss"
+            android:format24Hour="HH:mm:ss"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -40,11 +40,11 @@
         android:background="@drawable/widget_row_next"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
-        android:textSize="12sp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:textSize="11sp"
         android:textColor="#E6FFFFFF"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="5dp"
         android:maxLines="1"
         android:ellipsize="end" />
 
