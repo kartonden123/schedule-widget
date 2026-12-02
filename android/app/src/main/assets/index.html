@@ -5,177 +5,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Расписание уроков</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#302b63">
+<meta name="theme-color" content="#1b1b1f">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
-  :root {
-    --bg1: #0f0c29;
-    --bg2: #302b63;
-    --bg3: #24243e;
-    --card: rgba(255, 255, 255, 0.08);
-    --card-border: rgba(255, 255, 255, 0.15);
-    --text: #f4f4fb;
-    --muted: rgba(244, 244, 251, 0.55);
-    --accent: #8b5cf6;
-    --accent2: #06b6d4;
-    --done: rgba(255, 255, 255, 0.35);
-  }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
     min-height: 100vh;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
-    background-size: 400% 400%;
-    animation: gradientShift 18s ease infinite;
-    color: var(--text);
+    background: #000000;
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px 16px;
   }
 
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
   .widget {
     width: 100%;
-    max-width: 460px;
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 28px;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    padding: 28px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .widget::before {
-    content: '';
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 70%);
-    pointer-events: none;
+    max-width: 360px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    padding: 14px;
   }
 
   .header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   h1 {
-    font-size: 24px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.3px;
+    color: #ffffff;
   }
 
   .date {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    margin-top: 2px;
   }
 
   .clock {
     font-variant-numeric: tabular-nums;
-    font-size: 26px;
+    font-size: 16px;
     font-weight: 700;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff;
   }
 
   .status {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 14px 0 18px;
-    padding: 12px 16px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 14px;
-    color: var(--muted);
+    gap: 10px;
+    margin: 8px 0 10px;
+    padding: 7px 10px;
+    border-radius: 0;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
   }
 
   .status .dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--muted);
+    background: rgba(255, 255, 255, 0.35);
     flex-shrink: 0;
   }
 
   .status.active .dot {
-    background: #4ade80;
-    box-shadow: 0 0 10px #4ade80;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
     animation: pulse 1.6s ease infinite;
   }
 
-  .status.active { color: var(--text); }
-
-  .status b { color: var(--text); }
+  .status.active { color: #ffffff; }
+  .status b { color: #ffffff; }
 
   @keyframes pulse {
     0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.35); opacity: 0.6; }
+    50% { transform: scale(1.3); opacity: 0.55; }
   }
 
   .lessons {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 4px;
   }
 
   .lesson {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 12px 14px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid transparent;
-    transition: transform 0.2s ease, background 0.2s ease, border 0.2s ease;
+    padding: 6px 8px;
+    border-radius: 0;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: background 0.2s ease, border 0.2s ease;
     cursor: default;
   }
 
-  .lesson:hover {
-    transform: translateX(4px);
-    background: rgba(255, 255, 255, 0.09);
-  }
+  .lesson:hover { background: #333339; }
 
   .lesson .num {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 15px;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--muted);
+    font-size: 12px;
+    background: #1e1e1e;
+    color: #ffffff;
     flex-shrink: 0;
-    transition: all 0.25s ease;
   }
 
   .lesson .info { flex: 1; min-width: 0; }
 
   .lesson .subject {
     font-weight: 600;
-    font-size: 15px;
+    font-size: 13px;
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -188,67 +147,53 @@
   }
 
   .lesson .subject:hover { background: rgba(255, 255, 255, 0.1); }
-  .lesson .subject:focus { background: rgba(255, 255, 255, 0.14); }
+  .lesson .subject:focus { background: rgba(255, 255, 255, 0.16); }
 
   .lesson .time {
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.55);
     font-variant-numeric: tabular-nums;
-    margin-top: 2px;
+    margin-top: 1px;
   }
 
   .lesson .badge {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--muted);
+    padding: 3px 7px;
+    border-radius: 0;
+    background: #1e1e1e;
+    color: rgba(255, 255, 255, 0.7);
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .lesson.now {
-    background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.14));
-    border-color: rgba(139, 92, 246, 0.55);
-    box-shadow: 0 8px 26px rgba(139, 92, 246, 0.28);
-    transform: scale(1.02);
+    background: #262626;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 
-  .lesson.now:hover { transform: scale(1.02) translateX(0); }
-
-  .lesson.now .num {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.5);
-  }
+  .lesson.now .num { background: #ffffff; color: #000000; }
 
   .lesson.now .badge {
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    color: #fff;
+    background: #ffffff;
+    color: #000000;
   }
 
-  .lesson.next { border-color: rgba(255, 255, 255, 0.18); }
-
-  .lesson.next .badge {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.14);
-  }
+  .lesson.next { border-color: rgba(255, 255, 255, 0.2); }
+  .lesson.next .badge { color: #ffffff; background: #181818; }
 
   .lesson.past { opacity: 0.45; }
 
   .footer {
-    margin-top: 18px;
+    margin-top: 10px;
     text-align: center;
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.4);
     font-size: 12px;
   }
 
-  @media (max-width: 420px) {
-    .widget { padding: 20px; border-radius: 22px; }
-    h1 { font-size: 20px; }
-    .clock { font-size: 21px; }
-  }
+
 </style>
 </head>
 <body>
@@ -256,7 +201,7 @@
 <div class="widget">
   <div class="header">
     <div>
-      <h1>📅 Расписание</h1>
+      <h1>Расписание</h1>
       <div class="date" id="date"></div>
     </div>
     <div class="clock" id="clock">--:--</div>
@@ -308,6 +253,12 @@ const schedule = LESSONS.map(l => ({ ...l, startM: toMinutes(l.start), endM: toM
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
+function fmtMS(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${pad(s)}`;
+}
+
 function render() {
   const box = document.getElementById('lessons');
   box.innerHTML = '';
@@ -351,7 +302,7 @@ function update() {
 
   document.getElementById('date').textContent =
     `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
-  document.getElementById('clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  document.getElementById('clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
   let nowIdx = -1, nextIdx = -1;
   schedule.forEach((l, i) => {
@@ -366,14 +317,14 @@ function update() {
     const l = schedule[i];
     if (i === nowIdx) {
       el.classList.add('now');
-      const left = Math.max(0, Math.round(l.endM - cur));
-      badge.textContent = `⏳ ${left} мин`;
+      const left = Math.max(0, Math.round((l.endM - cur) * 60));
+      badge.textContent = fmtMS(left);
     } else if (i === nextIdx) {
       el.classList.add('next');
-      badge.textContent = `через ${Math.round(l.startM - cur)} мин`;
+      badge.textContent = `через ${fmtMS(Math.round((l.startM - cur) * 60))}`;
     } else if (cur >= l.endM) {
       el.classList.add('past');
-      badge.textContent = '✔';
+      badge.textContent = '✓';
     } else {
       badge.textContent = '';
     }
@@ -384,14 +335,14 @@ function update() {
   if (nowIdx !== -1) {
     status.classList.add('active');
     const l = schedule[nowIdx];
-    const left = Math.max(0, Math.round(l.endM - cur));
-    text.innerHTML = `Сейчас: <b>${escapeHtml(subjects[nowIdx])}</b> · до конца ${left} мин`;
+    const left = Math.max(0, Math.round((l.endM - cur) * 60));
+    text.innerHTML = `Сейчас: <b>${escapeHtml(subjects[nowIdx])}</b> · ${fmtMS(left)}`;
   } else if (nextIdx !== -1) {
     status.classList.remove('active');
     text.innerHTML = `Перерыв · следующий: <b>${escapeHtml(subjects[nextIdx])}</b> в ${schedule[nextIdx].start}`;
   } else {
     status.classList.remove('active');
-    text.textContent = 'Уроки на сегодня закончились 🎉';
+    text.textContent = 'Уроки на сегодня закончились';
   }
 }
 
