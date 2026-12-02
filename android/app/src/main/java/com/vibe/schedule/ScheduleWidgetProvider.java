@@ -70,12 +70,12 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
 
             if (i == nowIdx) {
                 views.setInt(rowIds[i], "setBackgroundResource", R.drawable.widget_row_now);
-                views.setTextViewText(badgeIds[i], "⏳ " + Math.max(0, TIMES[i][1] - nowMin) + " мин");
+                views.setTextViewText(badgeIds[i], Math.max(0, TIMES[i][1] - nowMin) + " мин");
             } else if (i == nextIdx) {
                 views.setInt(rowIds[i], "setBackgroundResource", R.drawable.widget_row_next);
                 views.setTextViewText(badgeIds[i], "через " + (TIMES[i][0] - nowMin) + " мин");
             } else if (nowMin >= TIMES[i][1]) {
-                views.setTextViewText(badgeIds[i], "✔");
+                views.setTextViewText(badgeIds[i], "✓");
                 views.setTextColor(subjIds[i], 0x66FFFFFF);
                 views.setTextColor(timeIds[i], 0x44FFFFFF);
             } else {
@@ -88,7 +88,7 @@ public class ScheduleWidgetProvider extends AppWidgetProvider {
         } else if (nextIdx != -1) {
             views.setTextViewText(R.id.status, "Перерыв · далее в " + fmt(TIMES[nextIdx][0]));
         } else {
-            views.setTextViewText(R.id.status, "Уроки закончились 🎉");
+            views.setTextViewText(R.id.status, "Уроки закончились");
         }
 
         Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
