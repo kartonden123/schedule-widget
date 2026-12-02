@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание уроков</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#302b63">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg1: #0f0c29;
+    --bg2: #302b63;
+    --bg3: #24243e;
+    --card: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 255, 255, 0.15);
+    --text: #f4f4fb;
+    --muted: rgba(244, 244, 251, 0.55);
+    --accent: #8b5cf6;
+    --accent2: #06b6d4;
+    --done: rgba(255, 255, 255, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-size: 400% 400%;
+    animation: gradientShift 18s ease infinite;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .widget::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 70%);
+    pointer-events: none;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .date {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .clock {
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 18px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .status .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .status.active .dot {
+    background: #4ade80;
+    box-shadow: 0 0 10px #4ade80;
+    animation: pulse 1.6s ease infinite;
+  }
+
+  .status.active { color: var(--text); }
+
+  .status b { color: var(--text); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+  }
+
+  .lessons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lesson {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+    transition: transform 0.2s ease, background 0.2s ease, border 0.2s ease;
+    cursor: default;
+  }
+
+  .lesson:hover {
+    transform: translateX(4px);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .lesson .num {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .lesson .info { flex: 1; min-width: 0; }
+
+  .lesson .subject {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
+    outline: none;
+    border-radius: 6px;
+    padding: 1px 4px;
+    margin: -1px -4px;
+    transition: background 0.2s ease;
+  }
+
+  .lesson .subject:hover { background: rgba(255, 255, 255, 0.1); }
+  .lesson .subject:focus { background: rgba(255, 255, 255, 0.14); }
+
+  .lesson .time {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .lesson .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lesson.now {
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.14));
+    border-color: rgba(139, 92, 246, 0.55);
+    box-shadow: 0 8px 26px rgba(139, 92, 246, 0.28);
+    transform: scale(1.02);
+  }
+
+  .lesson.now:hover { transform: scale(1.02) translateX(0); }
+
+  .lesson.now .num {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.5);
+  }
+
+  .lesson.now .badge {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+  }
+
+  .lesson.next { border-color: rgba(255, 255, 255, 0.18); }
+
+  .lesson.next .badge {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .lesson.past { opacity: 0.45; }
+
+  .footer {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 420px) {
+    .widget { padding: 20px; border-radius: 22px; }
+    h1 { font-size: 20px; }
+    .clock { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="header">
+    <div>
+      <h1>📅 Расписание</h1>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="clock" id="clock">--:--</div>
+  </div>
+
+  <div class="status" id="status">
+    <span class="dot"></span>
+    <span id="statusText">Загрузка…</span>
+  </div>
+
+  <div class="lessons" id="lessons"></div>
+
+  <div class="footer">Нажми на название урока, чтобы изменить его</div>
+</div>
+
+<script>
+const LESSONS = [
+  { start: '13:05', end: '13:45' },
+  { start: '13:55', end: '14:35' },
+  { start: '14:45', end: '15:25' },
+  { start: '15:35', end: '16:15' },
+  { start: '16:25', end: '17:05' },
+  { start: '17:10', end: '17:50' },
+  { start: '17:55', end: '18:35' },
+];
+
+const DAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+const STORE_KEY = 'schedule-subjects-v1';
+const defaults = ['Урок 1', 'Урок 2', 'Урок 3', 'Урок 4', 'Урок 5', 'Урок 6', 'Урок 7'];
+
+function loadSubjects() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (Array.isArray(saved) && saved.length === LESSONS.length) return saved;
+  } catch (e) {}
+  return [...defaults];
+}
+
+let subjects = loadSubjects();
+
+function toMinutes(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+const schedule = LESSONS.map(l => ({ ...l, startM: toMinutes(l.start), endM: toMinutes(l.end) }));
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function render() {
+  const box = document.getElementById('lessons');
+  box.innerHTML = '';
+  schedule.forEach((l, i) => {
+    const el = document.createElement('div');
+    el.className = 'lesson';
+    el.dataset.index = i;
+    el.innerHTML = `
+      <div class="num">${i + 1}</div>
+      <div class="info">
+        <div class="subject" contenteditable="true" spellcheck="false">${escapeHtml(subjects[i])}</div>
+        <div class="time">${l.start} – ${l.end}</div>
+      </div>
+      <div class="badge"></div>
+    `;
+    const subj = el.querySelector('.subject');
+    subj.addEventListener('blur', () => {
+      const v = subj.textContent.trim();
+      subjects[i] = v || defaults[i];
+      subj.textContent = subjects[i];
+      localStorage.setItem(STORE_KEY, JSON.stringify(subjects));
+      if (window.Android && Android.saveSubjects) Android.saveSubjects(JSON.stringify(subjects));
+      update();
+    });
+    subj.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); subj.blur(); }
+    });
+    box.appendChild(el);
+  });
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function update() {
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+
+  document.getElementById('date').textContent =
+    `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  document.getElementById('clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  let nowIdx = -1, nextIdx = -1;
+  schedule.forEach((l, i) => {
+    if (cur >= l.startM && cur < l.endM) nowIdx = i;
+    else if (cur < l.startM && nextIdx === -1) nextIdx = i;
+  });
+
+  const rows = document.querySelectorAll('.lesson');
+  rows.forEach((el, i) => {
+    el.classList.remove('now', 'next', 'past');
+    const badge = el.querySelector('.badge');
+    const l = schedule[i];
+    if (i === nowIdx) {
+      el.classList.add('now');
+      const left = Math.max(0, Math.round(l.endM - cur));
+      badge.textContent = `⏳ ${left} мин`;
+    } else if (i === nextIdx) {
+      el.classList.add('next');
+      badge.textContent = `через ${Math.round(l.startM - cur)} мин`;
+    } else if (cur >= l.endM) {
+      el.classList.add('past');
+      badge.textContent = '✔';
+    } else {
+      badge.textContent = '';
+    }
+  });
+
+  const status = document.getElementById('status');
+  const text = document.getElementById('statusText');
+  if (nowIdx !== -1) {
+    status.classList.add('active');
+    const l = schedule[nowIdx];
+    const left = Math.max(0, Math.round(l.endM - cur));
+    text.innerHTML = `Сейчас: <b>${escapeHtml(subjects[nowIdx])}</b> · до конца ${left} мин`;
+  } else if (nextIdx !== -1) {
+    status.classList.remove('active');
+    text.innerHTML = `Перерыв · следующий: <b>${escapeHtml(subjects[nextIdx])}</b> в ${schedule[nextIdx].start}`;
+  } else {
+    status.classList.remove('active');
+    text.textContent = 'Уроки на сегодня закончились 🎉';
+  }
+}
+
+render();
+update();
+setInterval(update, 1000);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="📅 Расписание"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="#8BE0F7"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_row_next"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:textSize="12sp"
+        android:textColor="#CCFFFFFF"
+        android:layout_marginBottom="8dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row1">
+        <TextView style="@style/WidgetNum" android:id="@+id/num1" android:text="1" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj1" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time1" android:text="13:05 – 13:45" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge1" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row2">
+        <TextView style="@style/WidgetNum" android:id="@+id/num2" android:text="2" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj2" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time2" android:text="13:55 – 14:35" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge2" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row3">
+        <TextView style="@style/WidgetNum" android:id="@+id/num3" android:text="3" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj3" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time3" android:text="14:45 – 15:25" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge3" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row4">
+        <TextView style="@style/WidgetNum" android:id="@+id/num4" android:text="4" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj4" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time4" android:text="15:35 – 16:15" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge4" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row5">
+        <TextView style="@style/WidgetNum" android:id="@+id/num5" android:text="5" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj5" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time5" android:text="16:25 – 17:05" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge5" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row6">
+        <TextView style="@style/WidgetNum" android:id="@+id/num6" android:text="6" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj6" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time6" android:text="17:10 – 17:50" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge6" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/WidgetRow" android:id="@+id/row7">
+        <TextView style="@style/WidgetNum" android:id="@+id/num7" android:text="7" />
+        <LinearLayout style="@style/WidgetInfo">
+            <TextView style="@style/WidgetSubject" android:id="@+id/subj7" />
+            <TextView style="@style/WidgetTime" android:id="@+id/time7" android:text="17:55 – 18:35" />
+        </LinearLayout>
+        <TextView style="@style/WidgetBadge" android:id="@+id/badge7" />
+    </LinearLayout>
+</LinearLayout>
